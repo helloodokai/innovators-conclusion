@@ -11,7 +11,7 @@ const NARROW = 640;
 const TOP = 72;
 const EDGE = 20;
 const WIDE_MIN_ZOOM = 0.62;
-const NARROW_MIN_ZOOM = 0.66;
+const NARROW_MIN_ZOOM = 0.6;
 
 type Look = { board: Board; focusId: string; layout: Layout; narrow: boolean };
 

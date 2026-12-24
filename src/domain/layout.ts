@@ -57,19 +57,20 @@ export const radialLayout = (board: Board): Layout => {
   };
 };
 
-const pairUp = (child: Thought, index: number, count: number): Placed => {
-  const alone = index === count - 1 && count % 2 === 1;
-  const side = alone ? 0 : index % 2 ? 1 : -1;
-  const y = COLUMN_FOCUS_R + NODE_R + 16 + Math.floor(index / 2) * (NODE_R * 2 + 6);
-  return [child.id, { x: side * (NODE_R + 3), y, r: NODE_R }];
+const inRows = (child: Thought, index: number, count: number): Placed => {
+  const across = count > 4 ? 3 : 2;
+  const row = Math.floor(index / across);
+  const inThisRow = Math.min(across, count - row * across);
+  const x = ((index % across) - (inThisRow - 1) / 2) * (NODE_R * 2 + 6);
+  return [child.id, { x, y: COLUMN_FOCUS_R + NODE_R + 16 + row * (NODE_R * 2 + 6), r: NODE_R }];
 };
 
-/** For phones: the chosen thought with what grew from it underneath, two by two. */
+/** For phones: the chosen thought with what grew from it in rows underneath. */
 export const columnLayout = (board: Board, focusId: string): Layout => {
   const focus = findThought(board, focusId);
   if (!focus) return { spots: new Map(), rings: [] };
   const children = childrenOf(board, focusId);
-  const below = children.map((c, i) => pairUp(c, i, children.length));
+  const below = children.map((c, i) => inRows(c, i, children.length));
   return {
     spots: new Map<string, Spot>([[focusId, { x: 0, y: 0, r: COLUMN_FOCUS_R }], ...below]),
     rings: [1, 2, 3, 4].map((n) => ROOT_R + n * 150),
