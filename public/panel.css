@@ -139,6 +139,8 @@
     display: none;
   }
   #text {
+    min-height: 44px;
+    padding-block: 8px;
     font-size: 23px;
   }
   .outwards {

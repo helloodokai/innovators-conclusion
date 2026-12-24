@@ -60,7 +60,7 @@ body:not([data-scene="board"]) header {
   display: none;
 }
 #stages button {
-  min-height: 38px;
+  min-height: 44px;
   padding: 6px 18px;
   box-shadow: none;
   color: var(--soft);

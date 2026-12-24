@@ -12,6 +12,9 @@ const DIRECTIONS: Record<string, Direction> = {
 const isTyping = (target: EventTarget | null): boolean =>
   target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement;
 
+export const focusCurrent = (): void =>
+  document.querySelector<HTMLElement>('#thoughts [aria-current="true"]')?.focus({ preventScroll: true });
+
 /** Arrow keys walk the rings: up is back towards the problem, down is further out. */
 export const watchKeys = (isExploring: () => boolean, control: () => Controller): void => {
   window.addEventListener("keydown", (e) => {
@@ -19,5 +22,6 @@ export const watchKeys = (isExploring: () => boolean, control: () => Controller)
     if (!direction || !isExploring() || isTyping(e.target)) return;
     e.preventDefault();
     control().move(direction);
+    focusCurrent();
   });
 };

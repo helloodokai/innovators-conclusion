@@ -32,6 +32,11 @@ const figures = (bet: Bet, control: Controller): HTMLElement => {
     field("measure", "What you count"),
     field("days", "Days to prove it"),
     field("stop", "Stop if"),
+    h(
+      "p",
+      { className: "unchecked" },
+      "Claude estimated these figures. Check today's one, then change any that are wrong.",
+    ),
   );
 };
 

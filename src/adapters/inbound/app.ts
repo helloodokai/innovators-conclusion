@@ -3,7 +3,7 @@ import type { Controller } from "./controller.js";
 import { decidePage } from "./decide.js";
 import { button, h, swap } from "./dom.js";
 import { below, homePage } from "./home.js";
-import { watchKeys } from "./keys.js";
+import { focusCurrent, watchKeys } from "./keys.js";
 import { docBody, makePage } from "./make.js";
 import { mark } from "./mark.js";
 import { panel } from "./panel.js";
@@ -68,6 +68,7 @@ export const createApp = (control: () => Controller) => {
 
   const render = (state: State, change: Change): void => {
     const [scene, board] = [sceneOf(state), openBoard(state)];
+    const arrived = scene === "board" && document.body.dataset.scene !== "board";
     latest = state;
     if (change === "all") {
       document.body.dataset.scene = scene;
@@ -77,6 +78,7 @@ export const createApp = (control: () => Controller) => {
     } else if (scene === "make" && board && state.busy === "pack")
       byId("doc-body").replaceWith(docBody(state, board, control()));
     canvas.render(state, scene === "board" ? board : undefined);
+    if (arrived) focusCurrent();
     paintNotice(state, control());
   };
 

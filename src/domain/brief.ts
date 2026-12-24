@@ -6,12 +6,13 @@ const section = (heading: string, body: string): string => (body ? `${heading}\n
 
 const betText = (bet: Bet): string =>
   [
-    bet.change,
+    `${bet.change}\n`,
     `- What we count: ${bet.measure}`,
     `- Today: ${bet.today}`,
     `- Target: ${bet.target}`,
     `- Time allowed: ${bet.days} days`,
     `- Stop if: ${bet.stop}`,
+    "\nThe figures may be estimates and have not been checked. Confirm today's figure before building.",
   ].join("\n");
 
 const rivalText = ({ name, url, does, misses }: Rival): string =>
@@ -24,9 +25,9 @@ const thinking = (board: Board, id: string): string =>
 
 const extras = ({ bet, build, pitch, rivals }: Idea): string[] => [
   section("## The bet", bet ? betText(bet) : ""),
+  section("## Already out there", (rivals ?? []).map(rivalText).join("\n")),
   section("# Build brief", build),
   section("# The pitch", pitch),
-  section("## Already out there", (rivals ?? []).map(rivalText).join("\n")),
 ];
 
 /** Everything known about one idea as Markdown, ready to hand to a developer or a coding agent. */
