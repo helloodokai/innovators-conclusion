@@ -1,23 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <title>Work outwards</title>
-<meta name="claude:search" content="A brainstorming tool that starts with one sentence, the thing you want to solve, in a black circle on yellow rings. Claude helps you work outwards ring by ring: why it's still a problem, what if, where to start and how you'd know. Click any circle to grow new thoughts from it, add your own, then turn the path you chose into a build brief. Like a radial mind map.">
+<meta name="claude:search" content="An Odokai tool for finding product ideas. Start with one sentence, the thing you want to solve, inside the Odokai ring on a black stage. Claude helps you grow ideas outwards in rings, then you shortlist, score and check them against the web, and build one: a measurable bet, a customer pitch and a brief for Claude Code. Like a radial mind map that ends in a product brief.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="chrome.css">
+<link rel="stylesheet" href="explore.css">
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="decide.css">
+<link rel="stylesheet" href="make.css">
 </head>
-<body data-scene="start">
+<body data-scene="home">
+<div id="glow" aria-hidden="true"></div>
 <main id="canvas" aria-label="Your thinking, from the problem outwards" hidden></main>
 <header>
-  <button type="button" id="home">Work outwards</button>
+  <button type="button" id="home" aria-label="Odokai Work outwards: all your problems"><b>Odokai</b><span>Work outwards</span></button>
+  <nav id="stages" aria-label="Stages"></nav>
   <button type="button" id="all">See it all</button>
-  <button type="button" id="problems">Your problems</button>
   <claude-header></claude-header>
 </header>
 <section id="page"></section>
-<section id="bar" aria-label="The thought in the middle"></section>
+<section id="panel" aria-label="The thought in hand"></section>
 <div id="notice" role="status" hidden></div>
 <script type="module" src="config/main.js"></script>
 </body>

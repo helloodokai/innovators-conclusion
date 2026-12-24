@@ -1,9 +1,19 @@
 import { expect, test } from "bun:test";
-import { canGrow, childrenOf, createBoard, grow, pathTo, prune, revise } from "../src/domain/board.js";
+import {
+  canGrow,
+  childrenOf,
+  createBoard,
+  grow,
+  neighbour,
+  pathTo,
+  prune,
+  revise,
+} from "../src/domain/board.js";
 import { briefFilename, writeBrief } from "../src/domain/brief.js";
 import { fit } from "../src/domain/camera.js";
+import { changeIdea, ideaFor, leader, rescore, shortlist, weakest } from "../src/domain/ideas.js";
 import { columnLayout, radialLayout, type Spot } from "../src/domain/layout.js";
-import { parseBoard, parseDrafts } from "../src/domain/parse.js";
+import { parseBet, parseBoard, parseDrafts, parseRivals, parseVerdicts } from "../src/domain/parse.js";
 import { growPrompt } from "../src/domain/prompts.js";
 
 const ids = () => {
@@ -81,32 +91,78 @@ test("the camera keeps every circle in the free area", () => {
   });
 });
 
-test("the brief follows the chosen path only", () => {
-  const board = { ...deepBoard(), notes: { thoughtId: "t30", text: "## First version\n\nA form" } };
-  const brief = writeBrief(board, "t30");
+const BET = { change: "c", measure: "minutes", today: "about 40", target: "5", days: "14", stop: "s" };
+
+test("the brief holds the chosen path and what was made for it, nothing else", () => {
+  const board = changeIdea(deepBoard(), "t18", { bet: BET, build: "A form", pitch: "Now you can" });
+  const brief = writeBrief(board, "t18");
   expect(brief).toStartWith("# start 0");
-  expect(brief).toContain("## How you'd know\n\ntest 0");
-  expect(brief).toEndWith("A form");
+  expect(brief).toContain("- Target: 5");
+  expect(brief).toContain("# Build brief\n\nA form");
   expect(brief).not.toContain("why 1");
-  expect(writeBrief(board, "t31")).not.toContain("A form");
-  expect(briefFilename(board, "t30")).toBe("start-0.md");
+  expect(writeBrief(board, "t19")).not.toContain("A form");
+  expect(briefFilename(board, "t18")).toBe("start-0.md");
+});
+
+test("the shortlist names a leader only when one is clearly ahead", () => {
+  const score = (n: number) => ({ kept: true, verdict: { scores: [n, 3, 3, 3, 1], against: "" } });
+  const tied = changeIdea(changeIdea(deepBoard(), "t7", score(4)), "t6", score(4));
+  expect(shortlist(tied).map((i) => i.thoughtId)).toEqual(["t6", "t7"]);
+  expect(leader(shortlist(tied))).toBeUndefined();
+  const ahead = changeIdea(tied, "t7", { verdict: rescore({ scores: [4, 3, 3, 3, 1], against: "" }, 4, 5) });
+  expect(leader(shortlist(ahead))?.thoughtId).toBe("t7");
+  expect(weakest({ scores: [4, 3, 3, 3, 1], against: "" })?.name).toBe("Small start");
+});
+
+test("removing a thought takes its place on the shortlist and its choice with it", () => {
+  const chosen = { ...changeIdea(deepBoard(), "t6", { kept: true }), chosenId: "t6" };
+  const left = prune(chosen, "t1");
+  expect(shortlist(left)).toHaveLength(0);
+  expect(left.chosenId).toBe("");
+});
+
+test("arrow keys walk in, out and round the siblings", () => {
+  const board = deepBoard();
+  expect(neighbour(board, "t1", "in")).toBe("p");
+  expect(neighbour(board, "t1", "out")).toBe("t6");
+  expect(neighbour(board, "t1", "before")).toBe("t5");
+  expect(neighbour(board, "t5", "after")).toBe("t1");
+  expect(neighbour(board, "p", "after")).toBeUndefined();
 });
 
 test("asking again tells Claude what is already there", () => {
   expect(growPrompt(deepBoard(), "p")).toContain('"why 4"');
   expect(growPrompt(createBoard("p", 1, "x"), "p")).toContain("exactly 5");
+  expect(growPrompt(deepBoard(), "p", { name: "n", push: "Only rules" })).toContain("Only rules");
 });
 
 test("Claude's answers are checked before use", () => {
   expect(parseDrafts({ thoughts: [{ text: " a " }, { detail: "no text" }, 4] })).toEqual({
     ok: true,
-    value: [{ text: "a", detail: "" }],
+    value: [{ text: "A", detail: "" }],
   });
   expect(parseDrafts("nope").ok).toBe(false);
+  expect(parseVerdicts({ verdicts: [{ scores: [9, 0, "3", 2, 5], against: "x" }] }, 1)).toEqual({
+    ok: true,
+    value: [{ scores: [5, 1, 3, 2, 5], against: "x" }],
+  });
+  expect(parseVerdicts({ verdicts: [{ scores: [1, 2] }] }, 1).ok).toBe(false);
+  expect(parseRivals({ rivals: [] })).toEqual({ ok: true, value: [] });
+  expect(parseRivals({}).ok).toBe(false);
+  expect(parseRivals({ rivals: [{ name: "a", url: "javascript:x" }] })).toMatchObject({
+    value: [{ name: "a", url: "" }],
+  });
+  expect(parseBet({ ...BET, days: 14 })).toEqual({ ok: true, value: BET });
 });
 
 test("a saved board comes back the same and a broken one is ignored", () => {
-  const board = revise(deepBoard(), "t1", { text: "changed" });
+  const board = changeIdea(revise(deepBoard(), "t1", { text: "changed" }), "t6", { kept: true, bet: BET });
   expect(parseBoard(JSON.parse(JSON.stringify(board)))).toEqual(board);
   expect(parseBoard({ id: "x", thoughts: [] })).toBeNull();
+});
+
+test("build notes saved by the first version become a shortlisted idea", () => {
+  const { id, updatedAt, thoughts } = deepBoard();
+  const board = parseBoard({ id, updatedAt, thoughts, notes: { thoughtId: "t18", text: "A form" } });
+  expect(board && ideaFor(board, "t18")).toMatchObject({ kept: true, build: "A form" });
 });

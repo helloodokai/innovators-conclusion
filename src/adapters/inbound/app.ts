@@ -1,9 +1,17 @@
-import { bar } from "./bar.js";
 import { createCanvas } from "./canvas.js";
 import type { Controller } from "./controller.js";
+import { decidePage } from "./decide.js";
 import { button, h, swap } from "./dom.js";
-import { briefPage, problemsPage, startHints, startPage } from "./pages.js";
-import { openBoard, type State } from "./state.js";
+import { below, homePage } from "./home.js";
+import { watchKeys } from "./keys.js";
+import { docBody, makePage } from "./make.js";
+import { mark } from "./mark.js";
+import { panel } from "./panel.js";
+import type { Change } from "./session.js";
+import { stages } from "./stages.js";
+import { openBoard, type State, type View } from "./state.js";
+
+type Scene = "home" | View;
 
 const byId = (id: string): HTMLElement => {
   const found = document.getElementById(id);
@@ -11,62 +19,68 @@ const byId = (id: string): HTMLElement => {
   return found;
 };
 
-const sceneOf = (state: State): "start" | "board" | "problems" | "brief" => {
-  if (state.view === "problems") return "problems";
-  if (!openBoard(state)) return "start";
-  return state.view;
+const sceneOf = (state: State): Scene => (openBoard(state) ? state.view : "home");
+
+const createPage = (control: () => Controller) => {
+  const page = byId("page");
+  let painted: Scene | "" = "";
+  return (state: State, scene: Scene): void => {
+    const board = openBoard(state);
+    if (scene === "decide" && board) swap(page, ...decidePage(state, board, control()));
+    else if (scene === "make" && board) swap(page, ...makePage(state, board, control()));
+    else if (scene === "board") page.replaceChildren();
+    else if (painted === "home") byId("below").replaceWith(below(state, control()));
+    else swap(page, ...homePage(state, control()));
+    if (scene !== painted) scrollTo(0, 0);
+    painted = scene;
+  };
+};
+
+const createPanel = (control: () => Controller) => {
+  const host = byId("panel");
+  const typed = (): HTMLInputElement | null => document.getElementById("own") as HTMLInputElement | null;
+  let shown = "";
+  return (state: State, scene: Scene): void => {
+    const board = scene === "board" ? openBoard(state) : undefined;
+    const half = shown === state.focusId && state.busy ? (typed()?.value ?? "") : "";
+    swap(host, ...(board ? panel(state, board, control()) : []));
+    if (shown !== state.focusId) host.scrollTo(0, 0);
+    shown = state.focusId;
+    const own = typed();
+    if (own && half) own.value = half;
+  };
+};
+
+const paintNotice = ({ notice, undo }: State, control: Controller): void => {
+  const host = byId("notice");
+  host.hidden = !notice;
+  host.replaceChildren(h("span", {}, notice), ...(undo ? [button("undo", "Undo", control.undo)] : []));
 };
 
 export const createApp = (control: () => Controller) => {
-  const [page, dock, notice] = [byId("page"), byId("bar"), byId("notice")];
-  const canvas = createCanvas(byId("canvas"), dock, (id) => control().focus(id));
-  byId("home").onclick = () => control().fresh();
-  byId("problems").onclick = () => control().show("problems");
+  const [paintPage, paintPanel] = [createPage(control), createPanel(control)];
+  const canvas = createCanvas(byId("canvas"), byId("panel"), (id) => control().focus(id));
+  byId("home").prepend(mark("logo"));
+  byId("home").onclick = () => control().home();
   byId("all").onclick = canvas.showAll;
-  let painted = "";
+  history.scrollRestoration = "manual";
   let latest: State | null = null;
 
-  const paintNotice = ({ notice: text, undo }: State): void => {
-    notice.hidden = !text;
-    notice.replaceChildren(h("span", {}, text), ...(undo ? [button("undo", "Undo", control().undo)] : []));
-  };
-
-  const paintPage = (state: State, scene: ReturnType<typeof sceneOf>): void => {
-    const board = openBoard(state);
-    if (scene === "problems") swap(page, ...problemsPage(state, control()));
-    else if (scene === "brief" && board) swap(page, ...briefPage(state, board, control()));
-    else if (scene === "board") page.replaceChildren();
-    else if (painted === "start") byId("hints").replaceWith(startHints(state, control()));
-    else swap(page, ...startPage(state, control()));
-  };
-
-  const paintBar = (state: State, scene: string): void => {
-    const board = openBoard(state);
-    const half = (document.getElementById("own") as HTMLInputElement | null)?.value ?? "";
-    const place = dock.dataset.place;
-    dock.dataset.place = state.focusId;
-    swap(dock, ...(board && scene === "board" ? bar(state, board, control()) : []));
-    const own = document.getElementById("own") as HTMLInputElement | null;
-    if (own && place === state.focusId && state.busy) own.value = half;
-  };
-
-  const render = (state: State, change: "all" | "quiet"): void => {
-    const scene = sceneOf(state);
+  const render = (state: State, change: Change): void => {
+    const [scene, board] = [sceneOf(state), openBoard(state)];
     latest = state;
     if (change === "all") {
       document.body.dataset.scene = scene;
+      swap(byId("stages"), ...(board ? stages(state, board, control()) : []));
       paintPage(state, scene);
-      paintBar(state, scene);
-      if (scene !== painted) scrollTo(0, 0);
-      painted = scene;
-    }
-    canvas.render(state, scene === "board" ? openBoard(state) : undefined);
-    paintNotice(state);
+      paintPanel(state, scene);
+    } else if (scene === "make" && board && state.busy === "pack")
+      byId("doc-body").replaceWith(docBody(state, board, control()));
+    canvas.render(state, scene === "board" ? board : undefined);
+    paintNotice(state, control());
   };
 
   window.addEventListener("resize", () => latest && render(latest, "quiet"));
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && document.body.dataset.scene === "board") control().back();
-  });
+  watchKeys(() => document.body.dataset.scene === "board", control);
   return render;
 };

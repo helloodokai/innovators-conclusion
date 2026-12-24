@@ -9,7 +9,10 @@ export interface BoardStore {
 
 export interface Thinker {
   askJson(prompt: string, signal: AbortSignal): Promise<Result<unknown>>;
-  askText(prompt: string, signal: AbortSignal): Promise<Result<string>>;
+  /** Like askJson, but looks things up on the web first. */
+  searchJson(prompt: string, signal: AbortSignal): Promise<Result<unknown>>;
+  /** Calls onText with the whole answer so far as it is written. */
+  askText(prompt: string, signal: AbortSignal, onText: (soFar: string) => void): Promise<Result<string>>;
 }
 
 export interface Exporter {

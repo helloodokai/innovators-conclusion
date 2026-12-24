@@ -7,6 +7,7 @@ const MESSAGES: Record<string, string> = {
   rate_limited: "Claude is busy or you've hit a usage limit. Wait a minute, then try again.",
 };
 const STOPPED = "Stopped.";
+const NO_SEARCH = "Web search isn't available in this view, so nothing was checked.";
 
 const explain = (cause: unknown): string => {
   const code = typeof cause === "object" && cause && "code" in cause ? String(cause.code) : "";
@@ -19,8 +20,25 @@ const ask = async <T>(signal: AbortSignal, call: (sample: Sample) => Promise<T>)
   return call(sample).then(ok, (cause) => err(signal.aborted ? STOPPED : explain(cause)));
 };
 
+const canSearch = async (): Promise<boolean> => {
+  const sample = await use("sample");
+  const limits = await sample?.limits().catch(() => null);
+  return Boolean(limits?.webSearch);
+};
+
 export const createClaudeThinker = (): Thinker => ({
   askJson: (prompt, signal) => ask(signal, (sample) => sample.json(prompt, { signal, modelTier: "complex" })),
-  askText: (prompt, signal) =>
-    ask(signal, async (sample) => (await sample(prompt, { signal, modelTier: "complex" })).text.trim()),
+  searchJson: async (prompt, signal) =>
+    (await canSearch())
+      ? ask(signal, (sample) => sample.json(prompt, { signal, modelTier: "complex", webSearch: true }))
+      : err(NO_SEARCH),
+  askText: (prompt, signal, onText) =>
+    ask(signal, async (sample) => {
+      const answer = await sample(prompt, {
+        signal,
+        modelTier: "complex",
+        onText: ({ text }) => onText(text),
+      });
+      return answer.text.trim();
+    }),
 });

@@ -1,5 +1,7 @@
 {
   "files": { "includes": ["src/**", "test/**", "public/*.css"] },
   "formatter": { "indentStyle": "space", "lineWidth": 110 },
-  "linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } }
+  "linter": {
+    "rules": { "style": { "noDescendingSpecificity": "off" }, "complexity": { "noImportantStyles": "off" } }
+  }
 }
