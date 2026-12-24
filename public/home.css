@@ -1,0 +1,123 @@
+.opening {
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - 110px);
+  padding: 84px 0 0;
+  overflow: hidden;
+}
+#start-form {
+  --size: min(74svh, 660px, 96vw);
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  width: var(--size);
+  height: var(--size);
+  padding: 9%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 8%, rgb(50 205 50 / 0.13), rgb(8 9 11 / 0.9) 62%);
+  text-align: center;
+}
+#start-form::before,
+#start-form::after {
+  content: "";
+  position: absolute;
+  inset: -17%;
+  border: 1.5px solid rgb(255 255 255 / 0.09);
+  border-radius: 50%;
+  pointer-events: none;
+}
+#start-form::after {
+  inset: -40%;
+  border-color: rgb(255 255 255 / 0.05);
+}
+.giant {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: arrive 1.5s var(--ease) both;
+}
+.giant .ring-lime {
+  filter: drop-shadow(0 0 9px rgb(158 220 44 / 0.55));
+}
+@keyframes arrive {
+  from {
+    rotate: -140deg;
+    opacity: 0;
+  }
+}
+#start-form label {
+  max-width: 11ch;
+  font-size: clamp(33px, 5.4vw, 58px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+#problem {
+  width: 82%;
+  min-height: 2.6em;
+  color: #dfe2e6;
+  font-size: clamp(18px, 2vw, 21px);
+  line-height: 1.35;
+  text-align: center;
+}
+#go {
+  min-height: 52px;
+  padding-inline: 30px;
+  font-size: 16px;
+}
+
+#below {
+  position: relative;
+  padding: 14px 20px 40px;
+}
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.examples p {
+  flex-basis: 100%;
+  color: var(--soft);
+  font-size: 14px;
+  text-align: center;
+}
+.saved {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.saved h2 {
+  margin-bottom: 14px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.saved li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+}
+.saved .problem {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+  padding: 18px 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-align: left;
+}
+.saved .problem strong {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.saved .problem:hover strong {
+  color: var(--lime);
+}
+.saved .problem span {
+  color: var(--soft);
+  font-weight: 400;
+}

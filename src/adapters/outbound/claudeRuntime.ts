@@ -3,10 +3,16 @@ export type Db = {
   collection(path: string): { get(): Promise<{ docs: Snapshot[] }> };
   doc(path: string): { set(value: object): Promise<unknown>; delete(): Promise<unknown> };
 };
-type SampleOptions = { signal: AbortSignal; modelTier?: "default" | "complex" };
+type SampleOptions = {
+  signal: AbortSignal;
+  modelTier?: "default" | "complex";
+  webSearch?: boolean;
+  onText?: (progress: { text: string }) => void;
+};
 export type Sample = {
   (input: string, options: SampleOptions): Promise<{ text: string }>;
   json(input: string, options: SampleOptions): Promise<unknown>;
+  limits(): Promise<{ webSearch?: boolean }>;
 };
 type Capabilities = {
   db: Db;

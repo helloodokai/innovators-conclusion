@@ -5,10 +5,9 @@ export type Layout = { spots: ReadonlyMap<string, Spot>; rings: readonly number[
 
 export const ROOT_R = 132;
 export const NODE_R = 90;
-const FIRST_RING = 312;
-const RING_GAP = 292;
-const RING_EDGE = 146;
-const COLUMN_FOCUS_R = 112;
+const FIRST_RING = 268;
+const RING_GAP = 232;
+const COLUMN_FOCUS_R = 106;
 const BREATHING = 10;
 const FULL_TURN = Math.PI * 2;
 
@@ -54,7 +53,7 @@ export const radialLayout = (board: Board): Layout => {
   const placed = placeRing(board, board.id, { depth: 1, from: -Math.PI / 2 - slack / 2, slack, scale });
   return {
     spots: new Map<string, Spot>([[board.id, { x: 0, y: 0, r: ROOT_R }], ...placed]),
-    rings: [1, 2, 3, 4].map((depth) => ringRadius(depth) * scale + RING_EDGE),
+    rings: [1, 2, 3, 4].map((depth) => ringRadius(depth) * scale),
   };
 };
 
@@ -73,6 +72,6 @@ export const columnLayout = (board: Board, focusId: string): Layout => {
   const below = children.map((c, i) => pairUp(c, i, children.length));
   return {
     spots: new Map<string, Spot>([[focusId, { x: 0, y: 0, r: COLUMN_FOCUS_R }], ...below]),
-    rings: [1, 2, 3, 4].map((n) => ROOT_R + 60 + n * 150),
+    rings: [1, 2, 3, 4].map((n) => ROOT_R + n * 150),
   };
 };

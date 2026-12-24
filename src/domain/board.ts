@@ -1,16 +1,24 @@
+import type { Idea } from "./ideas.js";
 import { LAST_STEP } from "./steps.js";
 
 export type Draft = { text: string; detail: string };
 export type Thought = Draft & { id: string; parentId: string | null };
-/** Build notes are about one path, named by the thought it ends at. */
-export type Notes = { thoughtId: string; text: string };
-export type Board = { id: string; updatedAt: number; thoughts: readonly Thought[]; notes: Notes | null };
+export type Board = {
+  id: string;
+  updatedAt: number;
+  thoughts: readonly Thought[];
+  ideas: readonly Idea[];
+  /** The thought being built, or "" while still deciding. */
+  chosenId: string;
+};
+export type Direction = "in" | "out" | "before" | "after";
 
 export const createBoard = (id: string, updatedAt: number, problem: string): Board => ({
   id,
   updatedAt,
   thoughts: [{ id, parentId: null, text: problem.trim(), detail: "" }],
-  notes: null,
+  ideas: [],
+  chosenId: "",
 });
 
 export const findThought = (board: Board, id: string): Thought | undefined =>
@@ -29,6 +37,16 @@ export const pathTo = (board: Board, id: string): Thought[] => {
 export const depthOf = (board: Board, id: string): number => pathTo(board, id).length - 1;
 export const canGrow = (board: Board, id: string): boolean => depthOf(board, id) < LAST_STEP;
 
+export const neighbour = (board: Board, id: string, direction: Direction): string | undefined => {
+  const parentId = findThought(board, id)?.parentId;
+  if (direction === "in") return parentId ?? undefined;
+  if (direction === "out") return childrenOf(board, id)[0]?.id;
+  if (!parentId) return undefined;
+  const siblings = childrenOf(board, parentId);
+  const at = siblings.findIndex((t) => t.id === id) + (direction === "after" ? 1 : -1);
+  return siblings.at(at % siblings.length)?.id;
+};
+
 export const grow = (board: Board, parentId: string, drafts: readonly Draft[], newId: () => string): Board =>
   findThought(board, parentId)
     ? { ...board, thoughts: [...board.thoughts, ...drafts.map((d) => ({ ...d, id: newId(), parentId }))] }
@@ -46,7 +64,12 @@ const branch = (board: Board, id: string): string[] => [
 
 export const prune = (board: Board, id: string): Board => {
   const gone = new Set(branch(board, id));
-  return { ...board, thoughts: board.thoughts.filter((t) => !gone.has(t.id)) };
+  return {
+    ...board,
+    thoughts: board.thoughts.filter((t) => !gone.has(t.id)),
+    ideas: board.ideas.filter((i) => !gone.has(i.thoughtId)),
+    chosenId: gone.has(board.chosenId) ? "" : board.chosenId,
+  };
 };
 
 export const problemOf = (board: Board): string => board.thoughts[0]?.text ?? "";

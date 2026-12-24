@@ -1,0 +1,152 @@
+body[data-scene="decide"] #page,
+body[data-scene="make"] #page {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 120px clamp(16px, 4vw, 48px) 90px;
+}
+.lede {
+  max-width: 58ch;
+  margin: 18px 0 40px;
+  color: var(--soft);
+  font-size: clamp(17px, 1.6vw, 20px);
+}
+.ideas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+}
+.idea {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  border-radius: 24px;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.idea:only-child {
+  max-width: 560px;
+}
+.idea.ahead {
+  background: radial-gradient(120% 60% at 50% 0, rgb(50 205 50 / 0.16), transparent), var(--raised);
+  box-shadow: inset 0 0 0 1.5px rgb(50 205 50 / 0.65);
+}
+.idea h2 {
+  margin: 8px 0;
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+.because {
+  color: var(--soft);
+}
+.picture {
+  display: grid;
+  place-items: center;
+  margin: 24px 0 12px;
+}
+.picture svg {
+  width: min(100%, 250px);
+}
+.score-ring {
+  fill: none;
+}
+.score-ring path {
+  transition: stroke 0.25s;
+}
+.score-ring .lit {
+  stroke: var(--lime);
+}
+.score-ring .unlit {
+  stroke: rgb(255 255 255 / 0.09);
+}
+.score-ring text {
+  fill: var(--white);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.weak {
+  color: #dfe2e6;
+  font-weight: 500;
+  text-align: center;
+}
+.waiting {
+  display: grid;
+  justify-items: center;
+}
+.waiting .picture svg {
+  width: 170px;
+}
+.scores {
+  margin: 18px 0;
+}
+.scores li {
+  display: grid;
+  grid-template-columns: 10em 1fr 1.2em;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  font-size: 14px;
+}
+.scores label {
+  color: #dfe2e6;
+}
+.scores output {
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+input[type="range"] {
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--lime);
+  cursor: pointer;
+}
+.against {
+  color: var(--soft);
+}
+.against strong {
+  color: var(--white);
+  font-weight: 600;
+}
+.rivals {
+  margin: 20px 0 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.rivals ul,
+.rivals p {
+  margin-bottom: 18px;
+}
+.rivals p,
+.rivals span {
+  color: var(--soft);
+  font-size: 15px;
+}
+.rivals li {
+  display: grid;
+  gap: 2px;
+}
+.rivals li + li {
+  margin-top: 14px;
+}
+.rivals a {
+  color: var(--white);
+  font-weight: 600;
+  text-decoration-color: var(--lime);
+  text-underline-offset: 4px;
+}
+.rivals .misses {
+  color: #8aea8a;
+}
+.choose {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+.choose .main {
+  flex: 1;
+}
