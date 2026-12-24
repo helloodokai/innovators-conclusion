@@ -80,6 +80,16 @@ test("on a phone the chosen thought and its children don't overlap", () => {
   });
 });
 
+test("on a phone the first five reasons all show above the panel", () => {
+  const spots = [...columnLayout(deepBoard(), "p").spots.values()];
+  const frame = { width: 360, height: 740, top: 72, bottom: 279 };
+  const camera = fit(spots, frame, 0.6);
+  spots.forEach((s) => {
+    expect((s.x - s.r) * camera.zoom + camera.x).toBeGreaterThanOrEqual(0);
+    expect((s.y + s.r) * camera.zoom + camera.y).toBeLessThanOrEqual(frame.height - frame.bottom);
+  });
+});
+
 test("the camera keeps every circle in the free area", () => {
   const frame = { width: 1200, height: 800, top: 70, bottom: 200 };
   const spots = [...radialLayout(deepBoard()).spots.values()];
