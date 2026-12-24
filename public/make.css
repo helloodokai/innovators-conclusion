@@ -22,6 +22,9 @@
   color: var(--white);
   color-scheme: dark;
 }
+.bet .main {
+  margin-top: 16px;
+}
 .bet textarea {
   width: 100%;
   border-radius: 6px;
