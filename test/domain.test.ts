@@ -114,6 +114,13 @@ test("the brief holds the chosen path and what was made for it, nothing else", (
   expect(briefFilename(board, "t18")).toBe("start-0.md");
 });
 
+test("the brief warns that figures are unchecked and keeps rivals out of the pitch", () => {
+  const rivals = [{ name: "Chaser", url: "", does: "Nags.", misses: "Everything" }];
+  const brief = writeBrief(changeIdea(deepBoard(), "t18", { bet: BET, rivals, pitch: "Now" }), "t18");
+  expect(brief).toContain("have not been checked");
+  expect(brief.indexOf("## Already out there")).toBeLessThan(brief.indexOf("# The pitch"));
+});
+
 test("the shortlist names a leader only when one is clearly ahead", () => {
   const score = (n: number) => ({ kept: true, verdict: { scores: [n, 3, 3, 3, 1], against: "" } });
   const tied = changeIdea(changeIdea(deepBoard(), "t7", score(4)), "t6", score(4));
