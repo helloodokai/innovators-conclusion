@@ -6,6 +6,7 @@ export type Db = {
 type SampleOptions = {
   signal: AbortSignal;
   modelTier?: "default" | "complex";
+  cache?: boolean;
   webSearch?: boolean;
   onText?: (progress: { text: string }) => void;
 };
