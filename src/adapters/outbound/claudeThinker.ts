@@ -6,6 +6,9 @@ const MESSAGES: Record<string, string> = {
   not_granted: "Claude needs your permission to think on this page. Press the button again and allow it.",
   rate_limited: "Claude is busy or you've hit a usage limit. Wait a minute, then try again.",
 };
+const PLACEHOLDER = "Thinking...";
+/** Claude replays an identical question for five minutes unless told not to. */
+const FRESH = { modelTier: "complex", cache: false } as const;
 const STOPPED = "Stopped.";
 const NO_SEARCH = "Web search isn't available in this view, so nothing was checked.";
 
@@ -27,17 +30,19 @@ const canSearch = async (): Promise<boolean> => {
 };
 
 export const createClaudeThinker = (): Thinker => ({
-  askJson: (prompt, signal) => ask(signal, (sample) => sample.json(prompt, { signal, modelTier: "complex" })),
+  askJson: (prompt, signal) => ask(signal, (sample) => sample.json(prompt, { ...FRESH, signal })),
   searchJson: async (prompt, signal) =>
     (await canSearch())
-      ? ask(signal, (sample) => sample.json(prompt, { signal, modelTier: "complex", webSearch: true }))
+      ? ask(signal, (sample) => sample.json(prompt, { ...FRESH, signal, webSearch: true }))
       : err(NO_SEARCH),
   askText: (prompt, signal, onText) =>
     ask(signal, async (sample) => {
       const answer = await sample(prompt, {
+        ...FRESH,
         signal,
-        modelTier: "complex",
-        onText: ({ text }) => onText(text),
+        onText: ({ text }) => {
+          if (text !== PLACEHOLDER) onText(text);
+        },
       });
       return answer.text.trim();
     }),
